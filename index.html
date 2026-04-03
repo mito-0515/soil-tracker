@@ -1,0 +1,471 @@
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soil Tracker">
+<meta name="theme-color" content="#0a1a10">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>🌿 Soil Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:linear-gradient(160deg,#071220 0%,#0d1f0d 60%,#071220 100%);
+color:#e8f5e8;font-family:'Hiragino Sans','Yu Gothic',sans-serif;
+min-height:100vh;padding-bottom:60px;font-size:14px;}
+.hdr{padding:14px 16px 11px;border-bottom:1px solid rgba(126,200,160,.2);
+display:flex;align-items:center;gap:10px;position:sticky;top:0;
+background:rgba(7,18,32,.95);backdrop-filter:blur(10px);z-index:100;}
+.hdr-title{font-size:17px;font-weight:700;letter-spacing:.08em;color:#7EC8A0;}
+.hdr-sub{font-size:9px;color:#7EC8A0aa;letter-spacing:.15em;}
+.plant-row{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 6px;scrollbar-width:none;}
+.plant-row::-webkit-scrollbar{display:none;}
+.ptab{flex-shrink:0;padding:7px 14px;border-radius:20px;
+border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+color:#777;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s;}
+.card{margin:8px 14px;background:rgba(126,200,160,.06);
+border:1px solid rgba(126,200,160,.2);border-radius:14px;padding:14px;}
+.card-name{font-size:16px;font-weight:700;margin-bottom:2px;}
+.card-sub{font-size:11px;color:#7EC8A0aa;margin-bottom:12px;}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.met{border-radius:10px;padding:9px 6px;text-align:center;border:1px solid;}
+.met-ico{font-size:15px;}
+.met-lbl{font-size:9px;color:#aaa;margin-top:1px;}
+.met-val{font-size:15px;font-weight:700;font-family:monospace;margin-top:2px;}
+.met-st{font-size:9px;margin-top:1px;}
+.tabbar{display:flex;margin:10px 14px 0;background:rgba(255,255,255,.04);
+border-radius:10px;padding:3px;}
+.tab{flex:1;padding:8px 4px;border:none;border-radius:8px;cursor:pointer;
+font-size:11px;font-family:inherit;background:transparent;color:#777;transition:all .2s;}
+.tab.on{background:rgba(126,200,160,.2);color:#7EC8A0;font-weight:700;}
+.content{padding:10px 14px 0;}
+.rec{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);
+border-radius:12px;overflow:hidden;margin-bottom:10px;}
+.rec-hd{padding:9px 13px;background:rgba(126,200,160,.07);
+display:flex;justify-content:space-between;align-items:center;}
+.rec-date{font-weight:600;font-size:13px;}
+.rec-note{font-size:10px;color:#7EC8A0aa;}
+.rec-bd{padding:9px 13px;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.chip{font-size:10px;padding:2px 7px;border-radius:5px;border:1px solid;}
+.advs{border-top:1px solid rgba(255,255,255,.05);padding-top:8px;}
+.adv{display:flex;gap:7px;margin-bottom:7px;font-size:12px;line-height:1.7;align-items:flex-start;}
+.badge{border-radius:4px;padding:2px 6px;font-size:9px;white-space:nowrap;
+color:#111;font-weight:700;flex-shrink:0;margin-top:3px;}
+.adv-txt{color:#c0c0c0;}
+.chart-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+border-radius:14px;padding:12px;margin-bottom:10px;}
+.msel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.msel-btn{padding:5px 11px;border-radius:14px;border:2px solid rgba(255,255,255,.1);
+background:rgba(255,255,255,.03);color:#777;cursor:pointer;font-size:11px;font-family:inherit;}
+.diag-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;}
+.diag-ico{font-size:22px;flex-shrink:0;}
+.diag-bd{flex:1;}
+.diag-badge{display:inline-block;border-radius:4px;padding:2px 8px;font-size:10px;
+color:#111;font-weight:700;margin-bottom:6px;}
+.diag-txt{font-size:13px;color:#d0d0d0;line-height:1.75;}
+.range-row{display:flex;justify-content:space-between;align-items:center;
+padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.btns{display:flex;gap:9px;margin:14px 14px 0;}
+.btn{flex:1;padding:13px;border-radius:11px;cursor:pointer;font-size:13px;
+font-weight:600;font-family:inherit;border:1px solid;transition:all .2s;}
+.btn:active{transform:scale(.97);}
+.btn-g{border-color:rgba(126,200,160,.4);background:rgba(126,200,160,.1);color:#7EC8A0;}
+.btn-y{border-color:rgba(245,215,110,.4);background:rgba(245,215,110,.1);color:#F5D76E;}
+.form-wrap{margin:10px 14px 0;background:rgba(255,255,255,.04);
+border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:15px;}
+.form-ttl{font-size:13px;font-weight:600;color:#7EC8A0;margin-bottom:12px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.flbl{font-size:11px;color:#aaa;display:block;margin-bottom:3px;}
+.finp{width:100%;padding:9px 10px;border-radius:7px;
+border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);
+color:#e8f5e8;font-size:14px;font-family:inherit;outline:none;}
+.form-acts{display:flex;gap:9px;margin-top:12px;}
+.btn-save{flex:1;padding:12px;border-radius:9px;border:none;
+background:linear-gradient(135deg,#2d5a3d,#4a8c5c);
+color:#e8f5e8;cursor:pointer;font-weight:600;font-size:14px;font-family:inherit;}
+.btn-cancel{padding:12px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+background:transparent;color:#888;cursor:pointer;font-family:inherit;}
+.empty{text-align:center;padding:32px;color:#7EC8A0aa;
+border:1px dashed rgba(126,200,160,.25);border-radius:14px;font-size:13px;line-height:2;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7);}
+/* PWAインストールバナー */
+.pwa-banner{margin:8px 14px;padding:12px 14px;background:rgba(96,168,232,.1);
+border:1px solid rgba(96,168,232,.3);border-radius:12px;display:none;
+font-size:12px;color:#A0C8E8;line-height:1.8;}
+.pwa-banner strong{color:#e8f5e8;}
+.pwa-banner .close-banner{float:right;background:none;border:none;color:#A0C8E8;
+cursor:pointer;font-size:16px;padding:0 4px;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+<span style="font-size:24px">🌿</span>
+<div>
+<div class="hdr-title">SOIL TRACKER</div>
+<div class="hdr-sub">スマート園芸管理システム</div>
+</div>
+</div>
+
+<!-- iOSホーム画面追加の案内バナー -->
+<div class="pwa-banner" id="pwa-banner">
+<button class="close-banner" onclick="closeBanner()">✕</button>
+<strong>📱 ホーム画面に追加できます</strong><br>
+Safari下部の <span style="font-size:16px">⬆️</span> 共有ボタン → 「ホーム画面に追加」で<br>アプリのように使えます！
+</div>
+
+<div class="plant-row" id="plant-row"></div>
+<div id="latest-card"></div>
+<div class="tabbar">
+<button class="tab on" data-t="timeline" onclick="switchTab('timeline')">📋 記録</button>
+<button class="tab" data-t="chart" onclick="switchTab('chart')">📈 推移</button>
+<button class="tab" data-t="diag" onclick="switchTab('diag')">💡 診断</button>
+</div>
+<div class="content" id="content"></div>
+<div class="btns">
+<button class="btn btn-g" onclick="openForm(false)">✏️ 手動入力</button>
+<button class="btn btn-y" onclick="openCamera()">📷 写真で入力</button>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(this)">
+<div id="form-area"></div>
+
+<script>
+/* ══ PWAバナー表示判定 ══ */
+(function(){
+const isStandalone=window.navigator.standalone||window.matchMedia('(display-mode:standalone)').matches;
+const dismissed=localStorage.getItem('pwa-banner-dismissed');
+if(!isStandalone&&!dismissed&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
+document.getElementById('pwa-banner').style.display='block';
+}
+})();
+function closeBanner(){
+document.getElementById('pwa-banner').style.display='none';
+localStorage.setItem('pwa-banner-dismissed','1');
+}
+
+/* ══ 定数 ══ */
+const PLANTS=[
+{id:"shikuwasa", n:"シークワァーサー",e:"🍋",c:"#7EC8A0",cr:"126,200,160"},
+{id:"lemon_lemonade",n:"レモンレモネード", e:"🍋",c:"#F5D76E",cr:"245,215,110"},
+{id:"pomegranate", n:"ザクロ", e:"🍎",c:"#E07070",cr:"224,112,112"},
+{id:"kyoho", n:"巨峰", e:"🍇",c:"#9B72CF",cr:"155,114,207"},
+{id:"strawberry", n:"イチゴ", e:"🍓",c:"#E8736E",cr:"232,115,110"},
+{id:"kumquat", n:"金柑", e:"🍊",c:"#F4A347",cr:"244,163,71"},
+];
+const IDEAL={
+shikuwasa: {fertility:[300,800],moisture:[50,70],ph:[5.5,6.5],temp:[15,30],sunlight:[2000,10000],humidity:[50,70]},
+lemon_lemonade:{fertility:[300,800],moisture:[50,70],ph:[5.5,6.5],temp:[15,30],sunlight:[2000,10000],humidity:[50,70]},
+pomegranate: {fertility:[200,600],moisture:[40,60],ph:[5.5,7.0],temp:[15,35],sunlight:[3000,15000],humidity:[40,60]},
+kyoho: {fertility:[400,900],moisture:[55,75],ph:[5.5,6.5],temp:[10,28],sunlight:[5000,15000],humidity:[50,70]},
+strawberry: {fertility:[200,500],moisture:[60,80],ph:[5.5,6.5],temp:[10,25],sunlight:[2000,8000], humidity:[60,80]},
+kumquat: {fertility:[300,700],moisture:[50,70],ph:[5.5,6.5],temp:[15,30],sunlight:[3000,12000],humidity:[50,70]},
+};
+const MKEYS=["fertility","moisture","ph","temp","sunlight","humidity"];
+const MLBL= {fertility:"肥沃度",moisture:"水分",ph:"pH",temp:"土壌温度",sunlight:"日照",humidity:"湿度"};
+const MUNIT={fertility:"µS/cm",moisture:"%",ph:"",temp:"°C",sunlight:"Lux",humidity:"%"};
+const MICO= {fertility:"🌱",moisture:"💧",ph:"⚗️",temp:"🌡️",sunlight:"☀️",humidity:"🌫️"};
+const MCOL= {fertility:"#7EC8A0",moisture:"#60A8E8",ph:"#E8C860",temp:"#E87060",sunlight:"#F5D76E",humidity:"#A0C8E8"};
+
+/* ══ DB ══ */
+function loadDB(){try{return JSON.parse(localStorage.getItem("soilDB")||"{}")}catch{return{}}}
+function saveDB(d){localStorage.setItem("soilDB",JSON.stringify(d))}
+const today=new Date().toISOString().slice(0,10);
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+let DB=loadDB();
+if(!DB.shikuwasa){
+DB.shikuwasa=[
+{date:dAgo(14),fertility:520,moisture:62,ph:7.2,temp:16.8,sunlight:45, humidity:44,note:"初回計測"},
+{date:dAgo(7), fertility:580,moisture:55,ph:7.4,temp:18.1,sunlight:35, humidity:40,note:"pH矯正剤施用"},
+{date:today, fertility:658,moisture:58,ph:7.5,temp:19.4,sunlight:38, humidity:41,note:"画像から読み取り"},
+];
+saveDB(DB);
+}
+
+/* ══ 状態 ══ */
+let cur="shikuwasa", curTab="timeline", chartKey="moisture", imgDataUrl=null;
+
+function st(key,val,pid){
+const r=IDEAL[pid]?.[key];
+if(!r||isNaN(val))return"ok";
+return val<r[0]?"low":val>r[1]?"high":"ok";
+}
+const SC={ok:"#7EC8A0",low:"#F5D76E",high:"#E07070"};
+const SL={ok:"適正",low:"不足",high:"過多"};
+const SBG={ok:"rgba(126,200,160,.12)",low:"rgba(245,215,110,.12)",high:"rgba(224,112,112,.12)"};
+const SBD={ok:"rgba(126,200,160,.4)",low:"rgba(245,215,110,.4)",high:"rgba(224,112,112,.4)"};
+function tc(t){return t==="今すぐ"||t==="優先"?"#E07070":t==="良好"?"#7EC8A0":t==="毎日"?"#9B72CF":"#F5D76E";}
+
+function makeAdv(rec,pid){
+const name=PLANTS.find(p=>p.id===pid)?.n||"植物";
+const r=IDEAL[pid]; const a=[];
+if(rec.fertility<r.fertility[0]) a.push({lv:"🔴",t:"今すぐ", tx:`肥沃度不足（${rec.fertility}µS/cm）。液体肥料を1/2希釈で週1回施肥。目標：${r.fertility[0]}〜${r.fertility[1]}µS/cm`});
+else if(rec.fertility>r.fertility[1])a.push({lv:"🔴",t:"今すぐ", tx:`肥沃度過剰（${rec.fertility}µS/cm）。1〜2週間施肥を休止し水やりで流す。`});
+if(rec.moisture<r.moisture[0]) a.push({lv:"🔴",t:"今すぐ", tx:`水分不足（${rec.moisture}%）。鉢底から水が出るまでたっぷり水やりを。`});
+else if(rec.moisture>r.moisture[1]) a.push({lv:"🔴",t:"今すぐ", tx:`水分過多（${rec.moisture}%）。根腐れ注意。3〜5日水やりを控えて排水確認。`});
+if(rec.ph<r.ph[0]) a.push({lv:"🟡",t:"1週間以内",tx:`pH低め（${rec.ph}）。苦土石灰を土に混ぜて中和。目標pH：${r.ph[0]}〜${r.ph[1]}`});
+else if(rec.ph>r.ph[1]) a.push({lv:"🟡",t:"1週間以内",tx:`pH高め（${rec.ph}）。ピートモスを土に混ぜるか硫酸カリで酸性に調整。目標pH：${r.ph[0]}〜${r.ph[1]}`});
+if(rec.temp<r.temp[0]) a.push({lv:"🔵",t:"状況確認", tx:`土壌温度が低め（${rec.temp}°C）。室内・温室への移動を検討。`});
+else if(rec.temp>r.temp[1]) a.push({lv:"🔴",t:"今すぐ", tx:`土壌温度高め（${rec.temp}°C）。日陰に移動し鉢底を断熱材で保護。`});
+if(rec.sunlight<r.sunlight[0]) a.push({lv:"🟠",t:"毎日", tx:`日照不足（${rec.sunlight}Lux）。${name}は日当たりを好みます。南向きの場所へ移動。`});
+else if(rec.sunlight>r.sunlight[1]) a.push({lv:"🔵",t:"状況確認", tx:`日光過多（${rec.sunlight}Lux）。遮光ネットか午後は日陰へ移動。`});
+if(rec.humidity<r.humidity[0]) a.push({lv:"🟠",t:"毎日", tx:`湿度低め（${rec.humidity}%）。葉面散水を朝夕行うか周囲に水を置く。`});
+else if(rec.humidity>r.humidity[1]) a.push({lv:"🔵",t:"状況確認", tx:`湿度高め（${rec.humidity}%）。風通しを良くして密集枝を剪定。`});
+if(a.length===0)a.push({lv:"✅",t:"良好",tx:`全項目が${name}の適正範囲内！このまま継続。次回計測は1週間後が目安。`});
+else if(a.filter(x=>x.t==="今すぐ").length>=2)
+a.unshift({lv:"⚡",t:"優先",tx:`「今すぐ」対応が${a.filter(x=>x.t==="今すぐ").length}件。水分とpHを最優先で対処してください。`});
+return a;
+}
+
+function renderTabs(){
+document.getElementById("plant-row").innerHTML=PLANTS.map(p=>`
+<button class="ptab" style="border-color:${p.id===cur?p.c:"rgba(255,255,255,.1)"};
+background:${p.id===cur?`rgba(${p.cr},.14)`:"rgba(255,255,255,.03)"};
+color:${p.id===cur?p.c:"#777"}"
+onclick="selPlant('${p.id}')">${p.e} ${p.n}</button>`).join("");
+}
+function selPlant(pid){cur=pid;renderTabs();renderLatest();renderContent();}
+
+function renderLatest(){
+const recs=(DB[cur]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+const latest=recs[recs.length-1];
+const plant=PLANTS.find(p=>p.id===cur);
+const el=document.getElementById("latest-card");
+if(!latest){el.innerHTML="";return;}
+el.innerHTML=`<div class="card">
+<div class="card-name" style="color:${plant.c}">${plant.e} ${plant.n}</div>
+<div class="card-sub">最終計測：${latest.date}　計${recs.length}件の記録</div>
+<div class="metrics-grid">
+${MKEYS.map(k=>{
+const s=st(k,latest[k],cur);
+return`<div class="met" style="background:${SBG[s]};border-color:${SBD[s]}">
+<div class="met-ico">${MICO[k]}</div>
+<div class="met-lbl">${MLBL[k]}</div>
+<div class="met-val" style="color:${SC[s]}">${latest[k]}${MUNIT[k]}</div>
+<div class="met-st" style="color:${SC[s]}">${SL[s]}</div>
+</div>`;
+}).join("")}
+</div>
+</div>`;
+}
+
+function switchTab(t){
+curTab=t;
+document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+renderContent();
+}
+function renderContent(){
+if(curTab==="timeline")renderTimeline();
+else if(curTab==="chart")renderChart();
+else renderDiag();
+}
+
+function renderTimeline(){
+const recs=[...(DB[cur]||[])].sort((a,b)=>b.date.localeCompare(a.date));
+const el=document.getElementById("content");
+if(!recs.length){
+el.innerHTML=`<div class="empty">📊 まだ記録がありません<br>下のボタンから追加してください</div>`;
+return;
+}
+el.innerHTML=recs.map(rec=>{
+const chips=MKEYS.map(k=>{
+const s=st(k,rec[k],cur);
+return`<span class="chip" style="color:${SC[s]};border-color:${SC[s]}55;background:${SBG[s]}">${MICO[k]}${rec[k]}${MUNIT[k]}</span>`;
+}).join("");
+const advs=makeAdv(rec,cur).map(a=>`
+<div class="adv">
+<span class="badge" style="background:${tc(a.t)}">${a.t}</span>
+<span class="adv-txt">${a.lv} ${a.tx}</span>
+</div>`).join("");
+return`<div class="rec">
+<div class="rec-hd">
+<span class="rec-date">📅 ${rec.date}</span>
+${rec.note?`<span class="rec-note">${rec.note}</span>`:""}
+</div>
+<div class="rec-bd">
+<div class="chips">${chips}</div>
+<div class="advs">${advs}</div>
+</div>
+</div>`;
+}).join("");
+}
+
+function renderChart(){
+const recs=[...(DB[cur]||[])].sort((a,b)=>a.date.localeCompare(b.date));
+const mbtns=MKEYS.map(k=>`
+<button class="msel-btn" style="border-color:${k===chartKey?MCOL[k]:"rgba(255,255,255,.1)"};
+background:${k===chartKey?`${MCOL[k]}22`:"rgba(255,255,255,.03)"};
+color:${k===chartKey?MCOL[k]:"#777"}"
+onclick="setChartKey('${k}')">${MICO[k]} ${MLBL[k]}</button>`).join("");
+let body="";
+if(recs.length<2){
+body=`<div style="text-align:center;color:#555;padding:20px;font-size:12px">2件以上の記録でグラフが表示されます</div>`;
+} else {
+const vals=recs.map(r=>r[chartKey]);
+const ideal=IDEAL[cur][chartKey];
+const maxV=Math.max(...vals,ideal[1])*1.1;
+body=recs.map(rec=>{
+const v=rec[chartKey]; const s=st(chartKey,v,cur);
+const pct=Math.min((v/maxV)*100,100);
+const lo=(ideal[0]/maxV)*100, hi=(ideal[1]/maxV)*100;
+return`<div style="margin-bottom:9px">
+<div style="display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-bottom:3px">
+<span>${rec.date.slice(5)}</span>
+<span style="color:${SC[s]};font-weight:700">${v}${MUNIT[chartKey]} — ${SL[s]}</span>
+</div>
+<div style="position:relative;height:18px;background:rgba(255,255,255,.05);border-radius:9px;overflow:hidden">
+<div style="position:absolute;left:${lo}%;width:${hi-lo}%;height:100%;background:rgba(126,200,160,.15)"></div>
+<div style="position:absolute;left:0;width:${pct}%;height:100%;background:${SC[s]}cc;border-radius:9px"></div>
+</div>
+</div>`;
+}).join("")+`<div style="font-size:10px;color:#555;margin-top:6px">薄緑帯＝適正範囲（${ideal[0]}〜${ideal[1]}${MUNIT[chartKey]}）</div>`;
+}
+document.getElementById("content").innerHTML=`
+<div class="chart-card">
+<div class="msel">${mbtns}</div>
+<div style="font-size:12px;color:${MCOL[chartKey]};font-weight:600;margin-bottom:10px">${MICO[chartKey]} ${MLBL[chartKey]}の推移</div>
+${body}
+</div>`;
+}
+function setChartKey(k){chartKey=k;renderChart();}
+
+function renderDiag(){
+const recs=[...(DB[cur]||[])].sort((a,b)=>a.date.localeCompare(b.date));
+const latest=recs[recs.length-1];
+const plant=PLANTS.find(p=>p.id===cur);
+const el=document.getElementById("content");
+if(!latest){
+el.innerHTML=`<div class="empty">まず計測データを追加してください</div>`;
+return;
+}
+const adv=makeAdv(latest,cur);
+const ranges=MKEYS.map(k=>{
+const r=IDEAL[cur][k]; const s=st(k,latest[k],cur);
+return`<div class="range-row">
+<span style="font-size:12px;color:#aaa">${MICO[k]} ${MLBL[k]}</span>
+<div style="text-align:right">
+<span style="color:${SC[s]};font-weight:700;font-family:monospace;font-size:13px">${latest[k]}${MUNIT[k]}</span>
+<span style="color:#555;font-size:10px;margin-left:5px">(${r[0]}〜${r[1]})</span>
+</div>
+</div>`;
+}).join("");
+el.innerHTML=`
+<div style="background:rgba(96,168,232,.08);border:1px solid rgba(96,168,232,.25);border-radius:12px;padding:13px;margin-bottom:12px;font-size:12px;color:#A0C8E8;line-height:1.8">
+<strong>📊 ${plant.n}の総合診断</strong>　計測日：${latest.date}
+</div>
+${adv.map(a=>`
+<div class="diag-item">
+<div class="diag-ico">${a.lv}</div>
+<div class="diag-bd">
+<span class="diag-badge" style="background:${tc(a.t)}">${a.t}</span>
+<div class="diag-txt">${a.tx}</div>
+</div>
+</div>`).join("")}
+<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:13px;margin-top:4px">
+<div style="font-size:12px;color:#888;margin-bottom:8px">📋 ${plant.n}の適正範囲一覧</div>
+${ranges}
+</div>`;
+}
+
+function openForm(withPhoto){
+imgDataUrl=null;
+document.getElementById("form-area").innerHTML=`
+<div class="form-wrap" id="form">
+<div class="form-ttl">📊 計測データ入力</div>
+<div style="margin-bottom:9px">
+<label class="flbl">計測日</label>
+<input class="finp" type="date" id="f-date" value="${today}">
+</div>
+<div class="form-grid">
+${MKEYS.map(k=>`
+<div>
+<label class="flbl">${MICO[k]} ${MLBL[k]}${MUNIT[k]?" ("+MUNIT[k]+")":""}</label>
+<input class="finp" type="number" inputmode="decimal" step="0.1" id="f-${k}" placeholder="例：${IDEAL[cur][k][0]}">
+</div>`).join("")}
+</div>
+<div style="margin-top:9px">
+<label class="flbl">メモ（任意）</label>
+<input class="finp" type="text" id="f-note" placeholder="例：水やり後、施肥後...">
+</div>
+<div class="form-acts">
+<button class="btn-save" onclick="saveRec()">💾 記録する</button>
+<button class="btn-cancel" onclick="closeForm()">キャンセル</button>
+</div>
+</div>`;
+document.getElementById("form").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function closeForm(){
+document.getElementById("form-area").innerHTML="";
+imgDataUrl=null;
+}
+
+function saveRec(){
+const g=id=>{const v=document.getElementById(id)?.value;return v?parseFloat(v):null;};
+const rec={
+date:document.getElementById("f-date").value||today,
+note:document.getElementById("f-note").value||"",
+fertility:g("f-fertility"),moisture:g("f-moisture"),ph:g("f-ph"),
+temp:g("f-temp"),sunlight:g("f-sunlight"),humidity:g("f-humidity"),
+};
+if(!DB[cur])DB[cur]=[];
+DB[cur].push(rec);
+DB[cur].sort((a,b)=>a.date.localeCompare(b.date));
+saveDB(DB);
+closeForm();
+renderLatest();
+renderContent();
+}
+
+function openCamera(){document.getElementById("cam").click();}
+function onPhoto(input){
+const file=input.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=e=>{
+imgDataUrl=e.target.result;
+document.getElementById("form-area").innerHTML=`
+<div class="form-wrap" id="form">
+<div class="form-ttl">📊 計測データ入力</div>
+<img src="${imgDataUrl}" style="width:100%;max-height:200px;object-fit:contain;border-radius:8px;border:1px solid rgba(255,255,255,.15);margin-bottom:8px">
+<div style="font-size:11px;color:#F5D76E;margin-bottom:12px">📷 写真を見ながら下の数値を入力してください</div>
+<div style="margin-bottom:9px">
+<label class="flbl">計測日</label>
+<input class="finp" type="date" id="f-date" value="${today}">
+</div>
+<div class="form-grid">
+${MKEYS.map(k=>`
+<div>
+<label class="flbl">${MICO[k]} ${MLBL[k]}${MUNIT[k]?" ("+MUNIT[k]+")":""}</label>
+<input class="finp" type="number" inputmode="decimal" step="0.1" id="f-${k}" placeholder="${IDEAL[cur][k][0]}">
+</div>`).join("")}
+</div>
+<div style="margin-top:9px">
+<label class="flbl">メモ（任意）</label>
+<input class="finp" type="text" id="f-note" placeholder="例：水やり後、施肥後...">
+</div>
+<div class="form-acts">
+<button class="btn-save" onclick="saveRec()">💾 記録する</button>
+<button class="btn-cancel" onclick="closeForm()">キャンセル</button>
+</div>
+</div>`;
+document.getElementById("form").scrollIntoView({behavior:"smooth",block:"start"});
+};
+reader.readAsDataURL(file);
+input.value="";
+}
+
+/* ══ Service Worker登録 ══ */
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+renderTabs();
+renderLatest();
+renderContent();
+</script>
+</body>
+</html>
